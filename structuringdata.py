@@ -11,16 +11,16 @@ Function simplify_quality(q): Given a quality, e.g. j, j9, -, standardises it to
 def simplify_quality(q):
     if q == "":                  return "maj"
     if q.startswith("j"):        return "maj7"
-    if q.startswith("m7b5") or q.startswith("07"): return "m7b5"
+    if q.startswith("m7b5") or q.startswith("07"): return "min7b5"
     if q.startswith("o"):        return "dim7"
-    if q == "-":                 return "m"
-    if q.startswith("-6"):       return "m6"
-    if q.startswith("-j"):       return "mM7"
-    if q.startswith("-") or q.startswith("m"): return "m7"
+    if q == "-":                 return "min"
+    if q.startswith("-6"):       return "min6"
+    if q.startswith("-j"):       return "minMaj7"
+    if q.startswith("-") or q.startswith("m"): return "min7"
     if q.startswith("sus"):      return "sus"
     if q.startswith("+"):        return "aug"
-    if q.startswith("6"):        return "6"
-    if q[:1].isdigit():          return "7"
+    if q.startswith("6"):        return "maj6"
+    if q[:1].isdigit():          return "dom7"
     return "other"
 
 MODE_SHIFT = {"maj": 0, "min": 3, "dor": -2, "chr": 0,
@@ -104,3 +104,4 @@ if __name__ == "__main__":
     #delete old rows
     standardtbl = standardtbl.drop(columns=["key", "chord_changes"])
     print(standardtbl)
+    standardtbl.to_csv("chords.csv", index=False)
