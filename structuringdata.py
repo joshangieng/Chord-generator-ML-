@@ -71,10 +71,8 @@ def parse_chord_changes(key, chords):
                     continue
                 root, qual, bass = c.groups()
                 root_n = (NOTE_TO_NUM[root] - tonic) % 12
-                bass_n = (NOTE_TO_NUM[bass] - tonic) % 12 if bass else root_n
                 name = simplify_quality(qual)
-                tokens.append(f"{root_n}:{name}" if bass_n == root_n
-                              else f"{root_n}:{name}/{bass_n}")
+                tokens.append(f"{root_n}:{name}")
             tokens.append("<BAR>")
 
     tokens.append("<END>")
