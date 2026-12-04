@@ -31,30 +31,40 @@ Turns key into its respective major key
 """
 def key_to_tonic(key):
     m = re.match(r"^([A-G][b#]?)-?(.*)$", key or "")
-    if m is None:
-        return NOTE_TO_NUM[root]
     root, mode = m.groups()
-    shift = MODE_SHIFT[mode]
+    if m is None or m == "":
+        return NOTE_TO_NUM[root]
+    if mode is None or mode == "":
+        return NOTE_TO_NUM[root]
+    shift = MODE_SHIFT[mode[:3]]
     return (NOTE_TO_NUM[root] + shift) % 12
 
 """
 Function parse_chord_changes: Given the chord changes and key, parses it into tokens.
 """
 def parse_chord_changes(key, chords):
-    tonic = NOTE_TO_NUM[re.match(r"^([A-G][b#]?)", key).group(1)]
+    #find the tonic using the key
+    tonic = key_to_tonic(key)
+
     tokens = ["<START>"]
 
+    #split by the tokens and call them sections - ?= is a lookahead so it matches the space before =[A-Z]\d+:
     for section in re.split(r"(?=[A-Z]\d+:)", chords):
+        #each section has a token and the rest of it - let it be the label, and body.
         m = re.match(r"^\s*([A-Z]\d+):\s*(.*)$", section, flags=re.S)
         if m is None:
             continue
         label, body = m.groups()
         tokens.append(f"<{label}>")
 
+        #split the body by the bar |
         for bar in body.split("|"):
+            #if bar has nothing go next bar
             if not bar.strip():
                 continue
+            #for each chord in the bar, 
             for chord in bar.split():
+                #^ means not inside square brackets. The 3 groups are 1: root, 2:quality/extensions, 3:optional bass note
                 c = re.match(r"^([A-G][b#]?)([^/]*)(?:/([A-G][b#]?))?$", chord)
                 if c is None:
                     tokens.append("<NC>")
