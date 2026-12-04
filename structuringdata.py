@@ -47,11 +47,16 @@ def parse_chord_changes(key, chords):
     tonic = key_to_tonic(key)
 
     tokens = ["<START>"]
+    chord_pattern = re.compile(
+      r"(?<![A-Z])"
+      r"[A-G](?:b|#)?"
+      r"(?:(?![A-G](?:b|#)?)(?:[^\s/]))*"
+      r"(?:/[A-G](?:b|#)?)?")
 
     #split by the tokens and call them sections - ?= is a lookahead so it matches the space before =[A-Z]\d+:
-    for section in re.split(r"(?=[A-Z]\d+:)", chords):
+    for section in re.split(r"(?=[A-Z].*:)", chords):
         #each section has a token and the rest of it - let it be the label, and body.
-        m = re.match(r"^\s*([A-Z]\d+):\s*(.*)$", section, flags=re.S)
+        m = re.match(r"^\s*([A-Z].*):\s*(.*)$", section, flags=re.S)
         if m is None:
             continue
         label, body = m.groups()
@@ -62,10 +67,15 @@ def parse_chord_changes(key, chords):
             #if bar has nothing go next bar
             if not bar.strip():
                 continue
-            #for each chord in the bar, 
-            for chord in bar.split():
+            
+            found_chords = chord_pattern.findall(bar.strip())
+            #if no chords in the bar skip
+            if not found_chords:
+                continue
+            for chord in found_chords:
                 #^ means not inside square brackets. The 3 groups are 1: root, 2:quality/extensions, 3:optional bass note
                 c = re.match(r"^([A-G][b#]?)([^/]*)(?:/([A-G][b#]?))?$", chord)
+                print(c)
                 if c is None:
                     tokens.append("<NC>")
                     continue
