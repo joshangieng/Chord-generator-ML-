@@ -3,7 +3,7 @@ import pandas as pd
 import re
 
 #Dictionary to convert note to num
-NOTE_TO_NUM = {"C":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"F":5,"F#":6,"Gb":6,"G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11,"Cb":11}
+NOTE_TO_NUM = {"C":0,"C#":1,"Db":1,"D":2,"D#":3,"Eb":3,"E":4,"Fb":4,"F":5,"F#":6,"Gb":6,"G":7,"G#":8,"Ab":8,"A":9,"A#":10,"Bb":10,"B":11,"Cb":11}
 
 """
 Function simplify_quality(q): Given a quality, e.g. j, j9, -, standardises it to a chord quality
@@ -23,8 +23,22 @@ def simplify_quality(q):
     if q[:1].isdigit():          return "7"
     return "other"
 
+MODE_SHIFT = {"maj": 0, "min": 3, "dor": -2, "chr": 0,
+             "mix": -7, "blu": 0}
+
 """
-Function parse_chord_changes: Given the chord changes, parses it into tokens.
+Turns key into its respective major key
+"""
+def key_to_tonic(key):
+    m = re.match(r"^([A-G][b#]?)-?(.*)$", key or "")
+    if m is None:
+        return NOTE_TO_NUM[root]
+    root, mode = m.groups()
+    shift = MODE_SHIFT[mode]
+    return (NOTE_TO_NUM[root] + shift) % 12
+
+"""
+Function parse_chord_changes: Given the chord changes and key, parses it into tokens.
 """
 def parse_chord_changes(key, chords):
     tonic = NOTE_TO_NUM[re.match(r"^([A-G][b#]?)", key).group(1)]
@@ -70,9 +84,13 @@ if __name__ == "__main__":
     con = sqlite3.connect("wjazzd.db")
     tbl = pd.read_sql_query("SELECT melid, style, tempoclass, key, chord_changes FROM solo_info WHERE signature = '4/4'", con)
 
+    #drop missing keys
+    tbl = tbl[tbl["key"].str.strip() != ""].reset_index(drop=True)
+    #print(tbl.info())
+
     #creating variable to hold just the chord changes columns
     key_chord_changes = tbl[["key", "chord_changes"]]
-    print(key_chord_changes)
+    #print(key_chord_changes)
 
     #create new column as list
     standardised_chords = []
