@@ -103,5 +103,10 @@ if __name__ == "__main__":
 
     #delete old rows
     standardtbl = standardtbl.drop(columns=["key", "chord_changes"])
+
+    #drop repeats
+    standardtbl = standardtbl.drop_duplicates(subset="standard_chords").reset_index(drop=True)
+
+    #make csv file
     print(standardtbl)
     standardtbl.to_csv("chords.csv", index=False)
