@@ -56,7 +56,7 @@ def parse_chord_changes(key, chords):
     #split by the tokens and call them sections - ?= is a lookahead so it matches the space before =[A-Z]\d+:
     for section in re.split(r"(?=[A-Z].*:)", chords):
         #each section has a token and the rest of it - let it be the label, and body.
-        m = re.match(r"^\s*([A-Z].*):\s*(.*)$", section, flags=re.S)
+        m = re.match(r"^\s*([A-Z]).*:\s*(.*)$", section, flags=re.S)
         if m is None:
             continue
         label, body = m.groups()
