@@ -61,7 +61,7 @@ def parse_chord_changes(key, chords):
             continue
         label, body = m.groups()
         tokens.append(f"<{label}>")
-
+        
         #split the body by the bar |
         for bar in body.split("|"):
             #if bar has nothing go next bar
