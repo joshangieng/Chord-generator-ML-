@@ -75,7 +75,6 @@ def parse_chord_changes(key, chords):
             for chord in found_chords:
                 #^ means not inside square brackets. The 3 groups are 1: root, 2:quality/extensions, 3:optional bass note
                 c = re.match(r"^([A-G][b#]?)([^/]*)(?:/([A-G][b#]?))?$", chord)
-                print(c)
                 if c is None:
                     tokens.append("<NC>")
                     continue
@@ -126,5 +125,4 @@ if __name__ == "__main__":
     standardtbl = standardtbl.drop_duplicates(subset="standard_chords").reset_index(drop=True)
 
     #make csv file
-    print(standardtbl)
     standardtbl.to_csv("chords.csv", index=False)
